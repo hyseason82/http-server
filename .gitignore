@@ -1,9 +1,10 @@
+# Compiled programs and object files
+/build/
+/echo_server
+/epoll_server
+/test_http
+/test_threadpool
+/webserver
+/webserver_rp
 *.o
-*.ko
-*.mod
-*.mod.c
-*.mod.o
-*.symvers
-*.order
-.*.cmd
-.module-common.o
+*.log

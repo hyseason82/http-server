@@ -37,30 +37,47 @@
 
 ## 项目结构
 
-```
-
+```text
 http-server/
 ├── src/
-│   ├── main.cpp              # 主程序：epoll + 线程池
-│   ├── main_reuseport.cpp    # 高吞吐版：SO_REUSEPORT 多线程 epoll
-│   ├── http_conn.cpp         # HTTP 连接处理，状态机解析
-│   └── threadpool.h          # 线程池实现
-├── include/
-│   └── http_conn.h
-└── resources/
-
-    └── index.html
+│   ├── echo_server.cpp       # 单线程阻塞TCP回显
+│   ├── epoll_server.cpp      # 非阻塞epoll回显
+│   ├── main.cpp              # HTTP服务器：epoll + 线程池
+│   ├── main_reuseport.cpp    # HTTP服务器：SO_REUSEPORT多线程epoll
+│   ├── http_conn.cpp         # HTTP解析与响应
+│   ├── threadpool.h          # 线程池
+│   ├── test_http.cpp         # HTTP解析测试
+│   └── test_threadpool.cpp   # 线程池测试
+├── include/http_conn.h
+├── resources/index.html
+└── build/                   # 本地编译产物，不提交Git
 ```
+
+本仓库只保留网络服务器代码。字符设备、I2C、platform、IRQ和V4L2驱动及其测试程序位于独立仓库[linux-char-driver](https://github.com/hyseason82/linux-char-driver)。
 
 ## 运行方式
 
-```bash
-g++ -O2 -o webserver src/main.cpp src/http_conn.cpp -lpthread
-# 或高吞吐版本
-g++ -O2 -o webserver_rp src/main_reuseport.cpp src/http_conn.cpp -lpthread
+在项目根目录编译，产物放到`build/`：
 
-./webserver        # 监听 8080 端口
+```bash
+mkdir -p build
+g++ -O2 -o build/echo_server src/echo_server.cpp
+g++ -O2 -o build/epoll_server src/epoll_server.cpp
+g++ -O2 -o build/webserver src/main.cpp src/http_conn.cpp -lpthread
+g++ -O2 -o build/webserver_rp src/main_reuseport.cpp src/http_conn.cpp -lpthread
+g++ -O2 -o build/test_http src/test_http.cpp src/http_conn.cpp
+g++ -O2 -o build/test_threadpool src/test_threadpool.cpp -lpthread
+
+./build/test_http
+./build/test_threadpool
+
+# 以下服务器都监听8080端口，每次只运行一个
+./build/webserver
+# 或：./build/webserver_rp
+# 学习用回显程序：./build/echo_server、./build/epoll_server
 ```
+
+HTTP服务器需从项目根目录启动，才能找到`resources/index.html`。
 
 ## 压测命令
 
